@@ -767,7 +767,7 @@ namespace BlackWhale.UI.View
         }
         private void BuildAugments()
         {
-            Label(root, "증강 선택 · 1개 보유 · 4턴에 새 증강으로 교체", 0, 40, 20);
+            Label(root, "증강 선택 · 1개 보유 · 매 턴 교체 · 고른 증강은 다시 안 나옴", 0, 40, 20);
             Label(root, "카드마다 1회 다시 뽑기 · 최대 6개 후보 확인 · 최종 1개 선택", 42, 35, 13);
             // 증강 카드 아래 가운데: 차트를 보면서 고를 수 있게 차트 창으로 잠깐 넘어가는 버튼(선택 시간은 계속 흐른다)
             var chart = UiKit.Button(root, "차트 보기 ▶", 13, Palette.AccentSoft, Palette.Accent, () => ShowChart?.Invoke());
@@ -816,11 +816,12 @@ namespace BlackWhale.UI.View
                 bool pending = controller.Store.HasPending(StockRules.Choose) || controller.Store.HasPending(StockRules.Reroll);
                 button.interactable = !State.paused && !pending;
                 bool rerolled = Portfolio.candidateRerolled?.ElementAtOrDefault(i) == true;
-                var reroll = UiKit.Button(panel.transform, rerolled ? "다시 뽑기 사용 완료" : "다시 뽑기 (1/1)", 13,
+                bool noneLeft = !rerolled && Portfolio.augmentRerollsExhausted; // 고른 증강이 빠져서 새로 나올 후보가 없음
+                var reroll = UiKit.Button(panel.transform, rerolled ? "다시 뽑기 사용 완료" : noneLeft ? "남은 후보 없음" : "다시 뽑기 (1/1)", 13,
                     Palette.CardBorder, Palette.Text, () => controller.RerollAugment(id));
                 reroll.name = "RerollAugment_" + id;
                 UiKit.Place((RectTransform)reroll.transform, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 56), new Vector2(160, 32));
-                reroll.interactable = !rerolled && !State.paused && !pending;
+                reroll.interactable = !rerolled && !noneLeft && !State.paused && !pending;
                 // 증강 후보가 처음 뜰 때 카드가 한 장씩 뒤집히며 공개
                 UiAnim.FlipIn(cell, "augment:" + State.turn + ":" + i + ":" + id, 0.05f + i * 0.1f, 0.28f);
             }

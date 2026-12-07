@@ -160,7 +160,7 @@ namespace BlackWhale.UI.State
             leverageTurn = s.leverageTurn, leverageUses = s.leverageUses, leverageStartDay = s.leverageStartDay, leverageReturnBps = s.leverageReturnBps,
             leverageCompany = DrawRules.NullIfEmpty(s.leverageCompany), leverageLiquidated = s.leverageLiquidated,
             augments = (string[])s.augments?.Clone(), candidates = (string[])s.candidates?.Clone(),
-            candidateRerolled = (bool[])s.candidateRerolled?.Clone(), downturnEntries = s.downturnEntries, diversifyDays = s.diversifyDays,
+            candidateRerolled = (bool[])s.candidateRerolled?.Clone(), augmentRerollsExhausted = s.augmentRerollsExhausted, downturnEntries = s.downturnEntries, diversifyDays = s.diversifyDays,
             holdings = s.holdings?.Select(CopyHolding).ToArray(),
             insights = s.insights?.Select(v => new StockInsight { companyId = v.companyId, message = v.message, probabilityBps = v.probabilityBps }).ToArray() };
     }

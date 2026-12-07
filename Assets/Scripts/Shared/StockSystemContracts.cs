@@ -14,6 +14,8 @@ namespace BlackWhale.Shared
             && state.phase == Protocol.Investment && portfolio != null && portfolio.processedDay > 0
             ? Math.Min(30, portfolio.processedDay) : (int?)null;
         public const string AugmentPhase = "AUGMENT_SELECTION";
+        /// <summary>증강 선택이 나오는 턴: 교환 턴(기본 5턴)만 빼고 매 턴. 교환 턴에는 직전 증강을 그대로 유지한다.</summary>
+        public static bool IsAugmentTurn(int turn) => turn >= 1 && !SwapRules.IsSwapTurn(turn);
         public const string Position = "SET_STOCK_POSITION";
         public const string Trade = "DRAFT_SHARES", Pass = "PASS_DRAFT", Choose = "CHOOSE_AUGMENT", Priority = "USE_DRAFT_PRIORITY";
         public const string Reroll = "REROLL_AUGMENT";
@@ -134,6 +136,8 @@ namespace BlackWhale.Shared
         public PortfolioHolding[] holdings;
         public string[] augments, candidates;
         public bool[] candidateRerolled;
+        /// <summary>다시 뽑기로 새로 나올 증강 후보가 하나도 없음. 이미 고른 증강은 다시 안 나오므로 뒤 턴일수록 후보가 줄어든다.</summary>
+        public bool augmentRerollsExhausted;
         public int downturnEntries, diversifyDays;
         public bool augmentChosen, priorityUsed;
         public string concentrationCompany;

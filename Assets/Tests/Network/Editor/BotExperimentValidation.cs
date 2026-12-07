@@ -29,13 +29,13 @@ namespace BlackWhale.Tests
                 Check(first.Summary.finalWins.Sum() == 4, "one final winner per completed game");
                 for (int bot = 0; bot < 4; bot++) {
                     Check(first.Results.runs.Select(r => Array.IndexOf(r.seatBots, bot)).Distinct().Count() == 4, "stable bot identity rotates through each seat");
-                    foreach (int turn in new[] { 1, 4 }) Check(first.Summary.augmentCounts.Where(p => p.Key.StartsWith(turn + ":")).Sum(p => p.Value[bot]) == 4,
+                    foreach (int turn in new[] { 1, 2, 3, 4, 6 }) Check(first.Summary.augmentCounts.Where(p => p.Key.StartsWith(turn + ":")).Sum(p => p.Value[bot]) == 4,
                         "each bot chooses one augment per augmentation round per game");
                 }
                 foreach (var run in first.Results.runs) foreach (var turn in run.turns) {
                     Check(turn.returnWinners.All(b => turn.returnsBps[b] == turn.returnsBps.Max()), "turn winners use current return, not cumulative assets");
                     Check(turn.assetLeaders.All(b => turn.assets[b] == turn.assets.Max()), "asset leaders use settled assets");
-                    Check(turn.selectedAugments.All(a => turn.turn == 1 || turn.turn == 4 ? StockRules.Augments.Contains(a) : string.IsNullOrEmpty(a)),
+                    Check(turn.selectedAugments.All(a => StockRules.IsAugmentTurn(turn.turn) ? StockRules.Augments.Contains(a) : string.IsNullOrEmpty(a)),
                         "record new augment choices on the actual selection turn only");
                 }
                 Console.WriteLine("BOT-LAB sample: " + string.Join(" / ", first.Summary.finalWins.Select((w, i) => "BOT " + (i + 1) + "=" + w)));

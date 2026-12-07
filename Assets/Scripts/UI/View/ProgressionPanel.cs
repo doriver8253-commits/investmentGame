@@ -140,7 +140,7 @@ namespace BlackWhale.UI.View
                 case Page.Ability:
                     if (state.stockSystem)
                     {
-                        Message("<b>내 증강</b>\n\n" + string.Join("\n\n", (view?.portfolio?.augments ?? new string[0]).Select(id => StockRules.Category(id) + "\n<b>" + StockRules.Name(id) + "</b>\n" + StockRules.Description(id))) + "\n\n증강은 1·4턴 시작에 선택하며, 4턴에 새 증강으로 교체합니다(최대 1개).");
+                        Message("<b>내 증강</b>\n\n" + string.Join("\n\n", (view?.portfolio?.augments ?? new string[0]).Select(id => StockRules.Category(id) + "\n<b>" + StockRules.Name(id) + "</b>\n" + StockRules.Description(id))) + "\n\n증강은 매 턴 시작에 새로 고릅니다(5턴 교환 턴 제외, 최대 1개). 한 번 고른 증강은 다시 나오지 않습니다.");
                         break;
                     }
                     var ability = LiveScreenModels.Ability(state, view, abilityDraft, store.HasPending(CommandTypes.SelectAbility), seconds);

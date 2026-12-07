@@ -577,7 +577,7 @@ namespace BlackWhale.Flow
             information.GrantTurnCoins(Context(), ids);
             if (StockMode) PrepareTurnInformation(); // [실험] 그리기 턴은 공개 힌트 없음
             progression?.BeginTurn(Context());
-            if (StockMode && (turn == 1 || turn == 4))
+            if (StockMode && StockRules.IsAugmentTurn(turn))
             { Stock.BeginAugmentSelection(); Enter(StockRules.AugmentPhase, now, settings.AbilitySelectionSeconds ?? 20); }
             else if (StockMode) EnterInfoOrDraw(now);
             else Enter(progression != null && (turn == 3 || turn == 6 || turn == 9) ? Protocol.Auction : Protocol.Info,

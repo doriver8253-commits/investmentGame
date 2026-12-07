@@ -197,6 +197,7 @@ namespace BlackWhale.UI.State
             if (!CanChangeAugment()) return Block(ErrorCodes.WrongPhase);
             int slot = Array.IndexOf(Store.View.portfolio.candidates ?? Array.Empty<string>(), id);
             if (slot < 0 || Store.View.portfolio.candidateRerolled?.ElementAtOrDefault(slot) == true) return Block("AUGMENT_ALREADY_REROLLED");
+            if (Store.View.portfolio.augmentRerollsExhausted) return Block("NO_AUGMENT_CANDIDATES");
             Send(StockRules.Reroll, new CommandPayload { augmentId = id }); return CommandStatus.Sent;
         }
         /// <summary>[실험] 그리기 턴: 그림 제출(마감 전에는 다시 보내서 바꿀 수 있다).</summary>

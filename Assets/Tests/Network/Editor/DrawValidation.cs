@@ -103,7 +103,7 @@ namespace BlackWhale.Tests
             while (!(g.Room.Snapshot().turn == 3 && g.Room.Snapshot().phase == DrawRules.Phase))
             {
                 var s = g.Room.Snapshot();
-                Check(!s.draw.active && s.phase != DrawRules.Phase, "no drawing before turn three");
+                Check(s.phase != DrawRules.Phase && (!s.draw.active || (s.turn == 3 && s.phase == StockRules.AugmentPhase)), "no drawing before turn three (turn three opens drawing right after its augment pick)");
                 if (s.turn == 2 && s.phase == Protocol.Info)
                     Check(g.Send(1, DrawRules.Submit, new CommandPayload { drawing = Ramp(500) }).errorCode == "WRONG_PHASE", "cannot draw outside the drawing phase");
                 g.Deadline();

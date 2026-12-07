@@ -79,6 +79,8 @@ namespace BlackWhale.Flow
         {
             target = Math.Min(target, settings.Turns);
             for (int guard = 0; turn < target && phase != Protocol.Ended && guard < 100; guard++) NextPhase(Now);
+            // 녹화용 미리보기는 목표 턴의 본 장면(그리기 등)에서 바로 시작: 그 턴 증강도 첫 후보로 자동 선택하고 넘어간다.
+            if (turn == target && phase == StockRules.AugmentPhase) NextPhase(Now);
             PublishState(); SendAllViews();
         }
         private void SendAllViews() { foreach (var m in members) SendView(m.Id); }
