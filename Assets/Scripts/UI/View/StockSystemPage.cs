@@ -767,7 +767,7 @@ namespace BlackWhale.UI.View
         }
         private void BuildAugments()
         {
-            Label(root, "증강 선택 · 1개 보유 · 매 턴 교체 · 고른 증강은 다시 안 나옴", 0, 40, 20);
+            Label(root, "증강 선택 · 이번 턴에만 적용 · 고른 증강은 다시 안 나옴", 0, 40, 20);
             Label(root, "카드마다 1회 다시 뽑기 · 최대 6개 후보 확인 · 최종 1개 선택", 42, 35, 13);
             // 증강 카드 아래 가운데: 차트를 보면서 고를 수 있게 차트 창으로 잠깐 넘어가는 버튼(선택 시간은 계속 흐른다)
             var chart = UiKit.Button(root, "차트 보기 ▶", 13, Palette.AccentSoft, Palette.Accent, () => ShowChart?.Invoke());

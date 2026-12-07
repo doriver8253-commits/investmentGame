@@ -145,11 +145,11 @@ namespace BlackWhale.Tests
             Check(m.UseLeverage(Live("P1"), "AI").ErrorCode == "LEVERAGE_USED", "second use in the same turn is blocked");
             m.LockPortfolios(); m.SettleTurn(new RequestContext("L", 1, Protocol.Reveal));
             m.BeginTurn(new RequestContext("L", 2, Protocol.Info), Players); m.BeginLiveTrading();
-            Check(m.UseLeverage(Live("P1", 2), "AI").ErrorCode == "LEVERAGE_USED", "second use is blocked after 1 use");
+            Check(m.UseLeverage(Live("P1", 2), "AI").ErrorCode == "LEVERAGE_UNAVAILABLE", "leverage augment is gone in the next turn (it can never be picked again)");
             var p2 = m.GetPortfolio("P1");
             var s2 = new PublicState { turn = 2, stockSystem = true, phase = Protocol.Investment };
-            Check(p2.leverageUses == 1 && p2.leverageCompany == null && m.LeveragedThisTurn == 0, "turn 2: exhausted uses, button stays gone");
-            Check(!LeverageRules.CanUse(s2, p2, "AI"), "client hides the button after 1 use");
+            Check(!p2.augments.Contains(LeverageRules.Id) && p2.leverageCompany == null && m.LeveragedThisTurn == 0, "turn 2: the augment expired with its turn");
+            Check(!LeverageRules.CanUse(s2, p2, "AI"), "client hides the button once the augment is gone");
             var fresh = new PortfolioState { augments = new[] { LeverageRules.Id } };
             Check(LeverageRules.CanUse(s2, fresh, "AI") && LeverageRules.CanUse(s2, fresh, "BANK"), "client shows leverage for all companies including BANK before use");
             s2.swapTurn = true; Check(!LeverageRules.CanUse(s2, fresh, "AI"), "client hides it in the swap turn");

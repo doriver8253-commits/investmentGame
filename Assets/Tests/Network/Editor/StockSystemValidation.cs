@@ -641,14 +641,16 @@ namespace BlackWhale.Tests
                 var s = h.Room.Snapshot();
                 if (s.phase == Protocol.Info) {
                     if (s.turn == 1) firstAugment = h.Market.GetPortfolio("P1").augments.Single();
+                    Check(Players.All(id => h.Market.GetPortfolio(id).augments.Length == (StockRules.IsAugmentTurn(s.turn) ? 1 : 0)),
+                        "exactly this turn's augment is active; the swap turn plays with none (turn " + s.turn + ")");
                     Check(Players.All(id => h.Market.GetPortfolio(id).usedSlots == 0), "every information phase starts without previous holdings");
                     h.FinishInfo();
                 }
                 else if (s.phase == StockRules.AugmentPhase) {
                     augmentationTurns.Add(s.turn);
                     var offered = h.Market.GetPortfolio("P1");
-                    if (s.turn == 2)
-                        Check(offered.augments.SequenceEqual(new[] { firstAugment }) && !offered.candidates.Contains(firstAugment), "turn two retains the old augment only until a new choice is confirmed");
+                    Check(offered.augments.Length == 0, "last turn's augment is gone when a new turn starts (turn " + s.turn + ")");
+                    if (s.turn == 2) Check(!offered.candidates.Contains(firstAugment), "turn two never offers the turn-one augment");
                     // 이미 고른 증강은 후보와 다시 뽑기 덱 어디에도 다시 나오지 않는다.
                     var p1 = h.Market.GetPortfolio("P1");
                     Check(!p1.candidates.Intersect(pastP1).Any(), "previously chosen augments are never offered again (turn " + s.turn + ")");
@@ -706,7 +708,7 @@ namespace BlackWhale.Tests
             var market = m.GetShareMarket();
             Check(market.Where(c => c.companyId != "BANK").All(c => c.totalShares == 20 && c.owners.All(o => o.shares == 0 && o.reserved == 0)), "all company supply is available again");
             Check(market.Single(c => c.companyId == "BANK").owners.Sum(o => o.shares) == 0, "BANK supply starts unclaimed");
-            Check(m.GetPortfolio("P1").augments.Contains("LONG_TERM") && m.InformationDiscount("P1") == 0, "earned augments still apply in the new turn");
+            Check(m.GetPortfolio("P1").augments.Length == 0 && m.InformationDiscount("P1") == 0, "augments only last for the turn they were picked in");
             Check(m.GetRevealedMarket(new RequestContext("RESET", 1, Protocol.Reveal)).Single(c => c.companyId == "AI").investments.Single(i => i.playerId == "P1").shares == 10,
                 "reset never rewrites the previous turn's public trade history");
             Check(m.TradeShares(new RequestContext("RESET", 2, Protocol.Selection, "P3"), new[] { new ShareOrder { companyId = "AI", targetShares = 10 } }).Success,

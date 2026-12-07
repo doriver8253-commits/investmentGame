@@ -173,8 +173,9 @@ namespace BlackWhale.Rules
                 p.DraftSharesRemaining = StockRules.SharesPerPick;
                 p.Chosen = true; p.Candidates = new string[0];
                 p.CandidateDeck = Array.Empty<string>(); p.CandidateRerolled = Array.Empty<bool>();
-                // Counts survive turns while equipped; region keys are only needed within a turn.
                 p.EnteredDownturns.Clear(); p.ConvertedDownturns.Clear();
+                // 증강은 고른 턴에만 적용: 새 턴이 시작되면 지난 턴 증강은 사라진다(교환 턴은 증강 없이 진행).
+                ClearAugment(p, id);
             }
         }
         public CompanyShareState[] GetShareMarket()
@@ -539,9 +540,17 @@ namespace BlackWhale.Rules
             var p = stockPlayers[c.PlayerId];
             if (p.Chosen) return new RuleResult("AUGMENT_ALREADY_CHOSEN");
             if (id == null || !p.Candidates.Contains(id)) return new RuleResult("INVALID_AUGMENT");
+            ClearAugment(p, c.PlayerId);
+            p.Augments.Add(id); p.Chosen = true;
+            if (!p.PastAugments.Contains(id)) p.PastAugments.Add(id);
+            return new RuleResult();
+        }
+        /// <summary>증강은 고른 그 턴에만 쓴다. 턴이 시작되면(그리고 새로 고를 때) 이전 증강과 그 진행 상태를 모두 지운다.</summary>
+        private void ClearAugment(StockPlayer p, string playerId)
+        {
             p.Augments.Clear();
             p.DownturnEntries = 0; p.DiversifyDays = 0; p.EnteredDownturns.Clear(); p.ConvertedDownturns.Clear();
-            ResetLeverage(c.PlayerId);
+            ResetLeverage(playerId);
             p.PriorityUsed = false; p.Focus = null; p.Discount = 0; p.PendingDiscount = 0;
             p.LongTermAppliedCompanies.Clear();
             p.SteadyBuyAppliedCompanies.Clear();
@@ -549,9 +558,6 @@ namespace BlackWhale.Rules
             foreach (string firm in InvestmentRules.CompanyIds) {
                 ResetAugmentHoldingSession(p, firm); p.RealizedBonusGain[firm] = 0m; p.RealizedAugmentBonus[firm] = 0;
             }
-            p.Augments.Add(id); p.Chosen = true;
-            if (!p.PastAugments.Contains(id)) p.PastAugments.Add(id);
-            return new RuleResult();
         }
         public RuleResult RerollAugment(RequestContext c, string id)
         {

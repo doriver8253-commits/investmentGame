@@ -44,7 +44,7 @@ namespace BlackWhale.Tests
             Check(send(1, "START_GAME", null).success, "start");
             var s = room.Snapshot();
             Check(s.turn == 5 && s.phase == Protocol.Info && s.swapTurn && SwapRules.ActingAccount(s, "P1") == "P2", "recording preview starts directly at the turn-five swap");
-            Check(Players.All(id => market.GetPortfolio(id).augments.Length == 1), "skipped augment rounds auto-picked");
+            Check(Players.All(id => market.GetPortfolio(id).augments.Length == 0), "the swap turn plays without any augment");
             Check(market.GetScoreboard(4) != null && market.GetScoreboard(5) == null, "turns one to four settled, five open");
             var view = room.DrainMessages().Last(d => d.PlayerId == "P1" && d.Message.type == "PLAYER_VIEW").Message.playerView;
             Check(view.turn == 5, "client gets the turn-five view");
